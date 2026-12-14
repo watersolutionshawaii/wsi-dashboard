@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="WSI">
+<meta name="theme-color" content="#24272B">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<title>WSI Service</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #24272B; color: #E7EAEC; font: 16px/1.45 system-ui, sans-serif; }
+  #app { position: fixed; top: env(safe-area-inset-top); left: env(safe-area-inset-left); right: env(safe-area-inset-right);
+         bottom: env(safe-area-inset-bottom); width: calc(100% - env(safe-area-inset-left) - env(safe-area-inset-right));
+         height: calc(100% - env(safe-area-inset-top) - env(safe-area-inset-bottom)); border: 0; display: none; background: #15181A; }
+  #setup { display: none; max-width: 30rem; margin: 0 auto; padding: 48px 20px; }
+  #setup h1 { font-size: 22px; margin: 0 0 8px; }
+  #setup p { color: #9BA4AB; margin: 0 0 16px; }
+  #setup input { width: 100%; box-sizing: border-box; font-size: 16px; padding: 12px; border-radius: 6px; border: 2px solid #4A5057; background: #1E2225; color: inherit; }
+  #setup button { margin-top: 12px; width: 100%; font-size: 16px; font-weight: 700; padding: 12px; border: 0; border-radius: 6px; background: #0A6872; color: #fff; }
+  #err { color: #F0626A; margin-top: 10px; }
+</style>
+</head>
+<body>
+<iframe id="app" title="WSI Service Dashboard" allow="clipboard-write"></iframe>
+<div id="setup">
+  <h1>WSI Service Dashboard</h1>
+  <p>Paste the dashboard link once. This phone remembers it after that.</p>
+  <input id="link" type="url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off">
+  <button id="go">Open dashboard</button>
+  <div id="err"></div>
+</div>
+<script>
+  // The dashboard link is never stored in this page's code. It comes from the address (#d=...)
+  // or from this phone's storage, so the page itself reveals nothing.
+  var KEY = 'wsiDashboard';
+  function idFrom(text) { var m = String(text || '').match(/AKfy[\w-]{20,}/); return m ? m[0] : ''; }
+  function read() {
+    var h = new URLSearchParams(location.hash.slice(1)), d = idFrom(h.get('d'));
+    if (d) { try { localStorage.setItem(KEY, d); } catch (e) {} return { d: d, v: h.get('v') || '' }; }
+    try { d = localStorage.getItem(KEY) || ''; } catch (e) { d = ''; }
+    return { d: d, v: h.get('v') || '' };
+  }
+  function open(s) {
+    var f = document.getElementById('app');
+    f.src = 'https://script.google.com/macros/s/' + s.d + '/exec' + (s.v === 'station' ? '?view=station' : '');
+    f.style.display = 'block';
+    document.getElementById('setup').style.display = 'none';
+  }
+  window.addEventListener('hashchange', function () { var n = read(); if (n.d) open(n); });
+  var s = read();
+  if (s.d) open(s);
+  else document.getElementById('setup').style.display = 'block';
+  document.getElementById('go').onclick = function () {
+    var d = idFrom(document.getElementById('link').value);
+    if (!d) { document.getElementById('err').textContent = 'That does not look like the dashboard link. It should contain /macros/s/AKfy...'; return; }
+    location.hash = 'd=' + d; open(read());
+  };
+</script>
+</body>
+</html>
